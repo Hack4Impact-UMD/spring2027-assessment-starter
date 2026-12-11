@@ -30,10 +30,10 @@ data. Aim to match the layout and feel closely. You don't need a pixel-perfect c
 1. On load, ask for the user's location with the browser
    [Geolocation API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API).
 2. Once you have the location, fetch the aircraft within **25 nautical miles**. Split the list into **In the air** and **On the ground** sections, each with a
-   count and each sorted closest first. adsb.lol reports `alt_baro: "ground"` for
+   count of aircraft and each sorted with the closest aircraft first. adsb.lol ill return `alt_baro: "ground"` for
    aircraft on the ground. Leave out a section that has no aircraft.
    from adsb.lol.
-3. Show the aircraft as a list, **closest first**. Each row shows:
+3. Show the aircraft as a list. Each row shows:
    - the **label**: callsign, or registration if there's no callsign, or ICAO hex
      (uppercase) if neither exists;
    - aircraft type and registration (e.g. `A320 · N663AW`);
@@ -42,9 +42,9 @@ data. Aim to match the layout and feel closely. You don't need a pixel-perfect c
 4. Clicking a row opens the `/aircraft/{hex}` page.
 6. **Emergency squawks:** [Squawk codes](https://en.wikipedia.org/wiki/List_of_transponder_codes) can correspond to different emergency situations. If an aircraft's `squawk` is `7500` (hijack), `7600`
    (radio failure), or `7700` (general emergency), make its whole row red, and
-   add a tag naming the code and its meaning, e.g. `7700 · EMERGENCY`. Emergency squawks are rare, so you may need to use mock data to test this.
-7. Refresh the list every **5 minutes**
-8. Handle every state:
+   add a tag naming the code and its meaning, e.g. `7700 · EMERGENCY`. Emergency squawks are rare in real life, so you may need to use mock data to test this.
+7. Refresh the list with the latest data every **5 minutes**
+8. Handle every state loading/error state:
    - waiting for location;
    - location denied or unsupported (explain how to fix it);
    - loading aircraft;
@@ -76,9 +76,9 @@ data. Aim to match the layout and feel closely. You don't need a pixel-perfect c
    the bottom keeps the text readable on any photo. Credit the photographer in the top right.
    With no photo, the box is plain dark with the same text.
 3. **Route band:** directly under the hero, with no gap, in the same dark colour
-   the gradient ends on. It shows each airport's code (IATA, falling back to ICAO),
+   the gradient ends on. It shows each airport's code (use IATA by default, falling back to ICAO when IATA isn't available),
    city, and full name, joined by connector lines.
-   - **Multi-leg routes:** some flight numbers fly several legs (e.g.
+   - **Multi-leg routes:** some flights fly several legs (e.g.
      `CLT → ALB → CLT`). Show **every** airport in order.
    - With no callsign, or no known route, show "Route unknown".
    - Take a look at CSS grid to implement this layout.
@@ -88,12 +88,12 @@ data. Aim to match the layout and feel closely. You don't need a pixel-perfect c
    - show missing values as `—`.
 5. **Photos:**
    - one per image from JetAPI. Letterbox each photo inside
-     a 3:2 frame
+     a 3:2 frame (no overflow)
    - each photo has its photographer credit
    - each photo links to its JetPhotos page
    - with no registration or no photos, show "No photos available"
 6. A **back button** (left chevron) in the header returns to the list.
-7. Handle every state:
+7. Handle every loading/error state:
    - loading
    - the aircraft isn't tracked any more ("Aircraft not found")
    - the request failed
@@ -117,7 +117,7 @@ section shows its own placeholder, and the rest of the page is usable meanwhile:
 
 - **Photos loading:** the hero is a dark, pulsing block with the text already
   on it, and the gallery shows three grey 3:2 placeholders.
-- **Route loading:** the band reads "Loading route…".
+- **Route loading:** the band reads "Loading route...".
 - **No registration / no photos:** the hero stays plain dark, and the gallery
   becomes a dashed box reading "No photos available for this aircraft."
 - **No callsign / unknown route:** the band reads "Route unknown for this flight."
@@ -206,7 +206,7 @@ requests can take a second or two.
 
 ## 3. Design spec
 
-Layout, colors, and sizing specs are provided below. Use the screenshots above as visual reference.
+Layout, colors, and sizing specs are provided below. Use the screenshots above as visual reference. You don't need to match the screenshots 100%, but make your best effort to be as close as possible.
 
 ### Colours
 
@@ -232,8 +232,8 @@ Layout, colors, and sizing specs are provided below. Use the screenshots above a
 
 ### Layout
 
-- **Content column:** centred, at most `max-w-3xl` wide, with side padding.
-- **Mobile Breakpoint:** `sm` (640px).
+- **Content column:** centred with `max-w-3xl` max width.
+- **Mobile Breakpoint:** `sm` and below uses the mobile layout (640px).
 - **Hero:** about `h-64` tall on mobile and `h-80` from `sm` up.
 
 ---
@@ -245,8 +245,8 @@ Layout, colors, and sizing specs are provided below. Use the screenshots above a
    what [`TEST_CONTRACT.md`](./TEST_CONTRACT.md) lists, so follow it exactly.
    Some tests are public; start with the **Test IDs** suite.
 2. **Manual review** (quality):
-   - how closely you match this design;
+   - how closely you match this design visually;
    - responsiveness;
    - loading, empty, and error handling;
    - typing;
-   - code structure and readability.
+   - code quality and readability.

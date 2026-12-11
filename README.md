@@ -1,6 +1,6 @@
 # Hack4Impact-UMD Spring 2027 Technical Assessment
 
-Welcome to the Hack4Impact-UMD Spring 2027 application assessment! This assessment is a way for you to demonstrate your proficiency and skills. We highly encourage you start early and take time to ensure that your submission faithfully recreates the task. Please make sure to read this README, the REQUIREMENTS doc, and the TEST_CONTRACT doc fully.
+Welcome to the Hack4Impact-UMD Spring 2027 application assessment! This assessment is a way for you to demonstrate your proficiency and skills. We highly encourage you start early and take time to ensure that your submission faithfully recreates the task. Please make sure to read this README, the [REQUIREMENTS](./REQUIREMENTS.md) doc, and the [TEST_CONTRACT](./TEST_CONTRACT.md) doc fully.
 
 ## Getting Started
 
@@ -27,6 +27,7 @@ This starter repo is a GitHub template.
    4. Add [Hack4ImpactUMD](https://github.com/Hack4ImpactUMD)
       
       Wait for the auto-complete search for the Hack4ImpactUMD account. It should look like the second screenshot. Make sure that Hack4ImpactUMD shows up in your list of people who have access
+6. Clone your new repo so that you can start working on it locally.
 
 You will need to wait approximately 1 minute before you can submit to the [autograder](https://github.com/Hack4Impact-UMD/professor) so that our system automatically accepts the invite.
 
@@ -56,15 +57,15 @@ replaces them with its own copies. Modifying them could cause build failures and
 ## Your Task
 
 Build a small **flight tracker** app. The app will allow users to see aircraft flying near their location and lets them view details about each flight. **[`REQUIREMENTS.md`](./REQUIREMENTS.md) has the full requirements, with
-screenshots, API details, and the design spec (colours, type, layout).** **[`TEST_CONTRACT.md`](./TEST_CONTRACT.md) includes technical specs for the autograder.** Make sure to read it before you start and follow it precisely to achieve a good functionality score.
+screenshots, API details, and the design spec (colours, fonts, text, layout).** **[`TEST_CONTRACT.md`](./TEST_CONTRACT.md) includes technical specs for the autograder.** Make sure to read it before you start and follow it precisely to achieve a good functionality score.
 
 To give an overview, the app should have two pages:
 
-1. **Nearby flights (`/`)**: use the browser's
+1. **Nearby flights (`/` route)**: use the browser's
    [Geolocation API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API)
    to get the user's location, then list the aircraft within 25 nautical miles
    using the [adsb.lol API](https://api.adsb.lol/docs). Show the closest aircraft first.
-2. **Aircraft detail (`/aircraft/:hex`)**: clicking an aircraft opens a page
+2. **Aircraft detail (`/aircraft/:hex` route)**: clicking an aircraft opens a page
    with more about it:
    - its callsign, registration, type, altitude, speed, and squawk;
    - its **route** (origin → destination airports);
@@ -97,7 +98,7 @@ You'll obtain aircraft photos from [JetPhotos](https://www.jetphotos.com/), a co
 
 ### Relevant Endpoints
 
-The APIs you need are proxied through Vite under the `/api/*` route. Do not make requests directly to the APIs real hosts.
+The APIs you need are proxied through Vite under the `/api/*` route. **Do not make requests directly to the APIs real hosts.** Instead, use the relative proxied routes listed below:
 
 | What | Endpoint | Docs |
 | --- | --- | --- |

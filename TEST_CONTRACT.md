@@ -78,8 +78,8 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 | What | How the suite finds it | Requirement |
 |------|------------------------|-------------|
 | Home title | `heading`, level 1 (`<h1>`) on `/` | Text: **`Nearby Flights`** |
-| Back link (detail page) | `link`, name `Back to nearby flights` | Links to `/`. Visible text (`← Back to nearby flights`) or an icon-only link with `aria-label="Back to nearby flights"` both work. |
-| Attribution links (footer, home page) | `link`, name `adsb.lol` / name starting with `JetAPI` | `href` = `https://adsb.lol` / `https://www.jetapi.dev` |
+| Back link (detail page) | react router `Link`, name `Back to nearby flights` | Links to `/`. Visible text (`← Back to nearby flights`) or an icon-only link with `aria-label="Back to nearby flights"` both work. |
+| Attribution links in the footer and home page | `Link`, name `adsb.lol` / name starting with `JetAPI` | `href` = `https://adsb.lol` / `https://www.jetapi.dev` |
 | Page `<title>` | document title | **`Flight Tracker · Hack4Impact-UMD`** |
 
 ---
@@ -132,9 +132,9 @@ these paths, never their real hosts.**
 | Route | `GET /api/routes/{first 2 chars of callsign}/{callsign}.json` (proxies `https://vrs-standing-data.adsb.lol/routes/...`) | `**/api/routes/**` |
 | Photo images | whatever `Thumbnail` / `Image` URL JetAPI returns (`https://cdn.jetphotos.com/...`) | `**://cdn.jetphotos.com/**` |
 
-- `{lat}`/`{lon}` are the browser's coordinates **rounded to 4 decimal places**
+- `{lat}`/`{lon}` are **rounded to 4 decimal places**
   (e.g. `38.980712` → `38.9807`). The radius is **25** nautical miles.
-- `only_jp=true` matters. Without it, JetAPI wraps the result in a different
+- Use `only_jp=true`. Without it, JetAPI wraps the result in a different
   shape and is much slower. With it, the response is `{ "Reg": "...", "Images": [...] }`.
 - The route `{callsign}` is the **trimmed** `flight` value, e.g.
   `/api/routes/RP/RPA5630.json`.
@@ -170,7 +170,7 @@ these paths, never their real hosts.**
 
 ## 7. Quick self-check
 
-Before submitting, verify that your app produces each `data-testid` in §2, the exact
+Before submitting, verify that your app has each `data-testid` listed in §2, the exact
 strings in §3–§4, and calls the endpoints in §5. When you submit, the **`Test IDs`** suite gives you a quick check that every required `data-testid` in §2 is reachable. If it
 fails, the rest of the suite won't be able to find your UI, so fix that first.
 
