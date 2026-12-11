@@ -1,14 +1,15 @@
 # Test Contract
 
 This document defines everything the autograder ([Professor](https://github.com/Hack4Impact-UMD/professor)) depends on. If
-your app satisfies this contract, the suite will run correctly regardless of how you
-structure your components, style them, or manage state. **Adhere to it exactly to achieve a good score.** It specifies:
+your app satisfies this contract, the autograder's test suite will run correctly regardless of how you
+structure your components, style them, or manage state. It's critical that you adhere to it exactly to achieve a good score. 
+This doc specifies:
 
-1. **`data-testid` attributes**: for app-specific UI (the aircraft list, detail page, etc.).
-2. **ARIA roles + accessible names**: for standard semantic elements (headings, links).
-3. **Visible text**: for fixed copy and messages.
+1. **`data-testid` attributes**: These are used to locate specific UI components (like the aircraft list, detail page, etc.).
+2. **ARIA roles + accessible names**: These are used to locate standard semantic elements (like headings and links).
+3. **Visible text**: Some text must match exactly with what is specified in the design.
 
-Ensure that each element listed below has the correct `data-testid` and contains the required text. For example:
+Ensure that each element listed below has the correct `data-testid` and contains the required text when required. For example:
 ```html
 <div data-testid="hello">
 </div>
@@ -39,10 +40,10 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 | `aircraft-error` | Message shown when the nearby-aircraft request fails | Text must contain **`Couldn't load nearby aircraft`**. |
 | `aircraft-empty` | Message shown when the request succeeds with zero aircraft | Present only in that state. |
 | `aircraft-list` | Container wrapping both sections below | Present only when there is at least one aircraft. |
-| `airborne-list` | The **In the air** section (inside `aircraft-list`) | Holds every aircraft whose `alt_baro` is **not** `"ground"`. Text contains `In the air`. Rendered **before** `ground-list`. **Not in the DOM** when it would be empty. |
-| `ground-list` | The **On the ground** section (inside `aircraft-list`) | Holds every aircraft whose `alt_baro` is `"ground"`. Text contains `On the ground`. **Not in the DOM** when it would be empty. |
-| `aircraft-item` | Each aircraft (one per aircraft, inside its section) | Must contain the aircraft's **label**, **altitude**, **speed**, and **distance** as text (formats in §4). Clicking it navigates to `/aircraft/{hex}`. For an emergency squawk (§4), **this element's own background must be red**: the suite reads its computed `background-color`. |
-| `emergency-tag` | A tag inside an emergency `aircraft-item` | Text contains the squawk code **and** its meaning (§4), e.g. `7700 · Emergency` (any letter case). **Absent** on every other row. |
+| `airborne-list` | The **In the air** section (inside `aircraft-list`) | Holds every aircraft whose `alt_baro` is **not** `"ground"`. Text contains `In the air`. Rendered **before** `ground-list`. **Not present** when there are no airborne aircraft. |
+| `ground-list` | The **On the ground** section (inside `aircraft-list`) | Holds every aircraft whose `alt_baro` is `"ground"`. Text contains `On the ground`. **Not present** when there are no ground aircraft. |
+| `aircraft-item` | Each aircraft row | Must contain the aircraft's **label**, **altitude**, **speed**, and **distance** as text (formats in §4). Clicking it navigates to `/aircraft/{hex}`. For an emergency squawk (§4), **this element's own background must be red**: the suite reads its computed `background-color`. |
+| `emergency-tag` | A tag inside an emergency `aircraft-item` | Text contains the squawk code **and** its meaning (§4), e.g. `7700 · Emergency` (any letter case). Should only be present on rows with an emergency squawk. |
 
 ### Aircraft detail (`/aircraft/:hex`)
 
@@ -79,29 +80,29 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 |------|------------------------|-------------|
 | Home title | `heading`, level 1 (`<h1>`) on `/` | Text: **`Nearby Flights`** |
 | Back link (detail page) | react router `Link`, name `Back to nearby flights` | Links to `/`. Visible text (`← Back to nearby flights`) or an icon-only link with `aria-label="Back to nearby flights"` both work. |
-| Attribution links in the footer and home page | `Link`, name `adsb.lol` / name starting with `JetAPI` | `href` = `https://adsb.lol` / `https://www.jetapi.dev` |
+| Attribution links in the footer and home page | react router `Link`, name `adsb.lol` / name starting with `JetAPI` | `href` = `https://adsb.lol` / `https://www.jetapi.dev` |
 | Page `<title>` | document title | **`Flight Tracker · Hack4Impact-UMD`** |
 
 ---
 
-## 4. Value / format contracts
+## 4. Value / text format contracts
 
-- **Aircraft label** (`aircraft-item`, `detail-callsign`), in order of preference:
-  1. `flight` with surrounding whitespace trimmed (adsb.lol pads callsigns with spaces: `"AAL2180 "` → `AAL2180`);
-  2. otherwise the registration `r`;
-  3. otherwise `hex` in **uppercase** (`a1c935` → `A1C935`).
+- **Aircraft label** (see `aircraft-item`, `detail-callsign`). The label should display one of the following in order of preference:
+  1. The `flight` field with surrounding whitespace trimmed (adsb.lol pads callsigns with spaces: `"AAL2180 "` → `AAL2180`);
+  2. otherwise the registration `r` field;
+  3. otherwise `hex` field in **uppercase** (`a1c935` → `A1C935`).
 
   A `flight` that is blank after trimming counts as missing.
-- **Altitude** (`alt_baro`): the string `"ground"` → **`Ground`**; a number →
-  thousands-separated with ` ft`, e.g. `35000` → **`35,000 ft`**.
-- **Speed** (`gs`, knots): rounded to a whole number with ` kt`, e.g. `451.6` → **`452 kt`**.
-- **Distance** (`dst`, nautical miles): one decimal place with ` nm`, e.g. `3.05` → **`3.1 nm`**.
+- **Altitude** (`alt_baro` field): the string `"ground"` should be displayed as **`Ground`**; a number should be
+  thousands-separated with ` ft` at the end, e.g. `35000` → **`35,000 ft`**.
+- **Speed** (`gs` field, knots): rounded to a whole number with ` kt`, e.g. `451.6` → **`452 kt`**.
+- **Distance** (`dst` field, nautical miles): one decimal place with ` nm`, e.g. `3.05` → **`3.1 nm`**.
 - **Sections and sort order:** split the aircraft into `airborne-list` then
   `ground-list` (§2). Sort **each** section by `dst`, **closest first**. The API
   does not sort for you. Only `alt_baro === "ground"` counts as on the ground: a
   numeric `0` or a missing altitude is airborne.
 - **Emergency squawks:** the following codes are emergencies. Each must show
-  its associated  meaning:
+  its associated meaning:
 
   | `squawk` | Meaning (tag text) |
   | --- | --- |
@@ -110,7 +111,7 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
   | `7700` | `Emergency` |
 
   Every other code (`1200`, `7777`, …) is ordinary. An emergency row is red (`red-600`) with
-  an `emergency-tag` wherever it is, including in `ground-list`.
+  an `emergency-tag`.
 - **Route:** origin is the **first** entry of `_airports`, destination the **last**.
   Some flight numbers fly several legs (e.g. `CLT-ALB-CLT`). **Every** airport in
   between is an intermediate stop, shown as a `route-stop` in order. Origin,
@@ -120,11 +121,11 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 
 ## 5. External API contract
 
-The suite mocks the network by **intercepting requests to these exact URL
+The test suite mocks the APIs by **intercepting requests to these exact URL
 shapes** and replaying saved fixtures. **Call the APIs through
 these paths, never their real hosts.**
 
-| Purpose | Method + URL the app must request | Intercept glob used by tests |
+| Purpose | Method + URL your app must request | Intercept glob used by autograder tests |
 |---------|-----------------------------------|------------------------------|
 | Nearby aircraft | `GET /api/adsb/v2/point/{lat}/{lon}/25` | `**/api/adsb/v2/point/**` |
 | One aircraft | `GET /api/adsb/v2/hex/{hex}` | `**/api/adsb/v2/hex/**` |
@@ -135,7 +136,7 @@ these paths, never their real hosts.**
 - `{lat}`/`{lon}` are **rounded to 4 decimal places**
   (e.g. `38.980712` → `38.9807`). The radius is **25** nautical miles.
 - Use `only_jp=true`. Without it, JetAPI wraps the result in a different
-  shape and is much slower. With it, the response is `{ "Reg": "...", "Images": [...] }`.
+  shape and is much slower. With it, the response is just `{ "Reg": "...", "Images": [...] }`.
 - The route `{callsign}` is the **trimmed** `flight` value, e.g.
   `/api/routes/RP/RPA5630.json`.
 

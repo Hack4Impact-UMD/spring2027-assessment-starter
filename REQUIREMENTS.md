@@ -1,6 +1,6 @@
 # Project Requirements
 
-This document describes what to build. Exact test IDs, text, value formats, and request URLs are in [`TEST_CONTRACT.md`](./TEST_CONTRACT.md); where this doc says "per the contract", follow that doc precisely.
+This document describes what to build and how your app should work and look. You can find exact requirements for the autograder in [`TEST_CONTRACT.md`](./TEST_CONTRACT.md).
 
 - [1. Pages](#1-pages)
   - [Nearby flights (`/`)](#nearby-flights-)
@@ -12,7 +12,7 @@ This document describes what to build. Exact test IDs, text, value formats, and 
 
 ## 1. Pages
 
-The screenshots below are from our reference solution, rendered with sample data. Aim to match the layout and feel closely; it doesn't need to be pixel-perfect. To view an image in more detail, right click it and select "open image in new tab".
+Follow the instructions and requirements below to implement each page. See the screenshots to guide your design and implementation. Aim to match the layout and design as best as you can, but it doesn't need to be pixel-perfect. To view an image in more detail, right click it and select "open image in new tab".
 
 ### Nearby flights (`/`)
 
@@ -27,9 +27,9 @@ The screenshots below are from our reference solution, rendered with sample data
    - aircraft type and registration (e.g. `A320 · N663AW`);
    - **altitude**, **speed**, and **distance**, formatted per the contract (§4).
 4. Clicking a row opens `/aircraft/{hex}`.
-5. **Emergency squawks:** some [squawk codes](https://en.wikipedia.org/wiki/List_of_transponder_codes) signal an emergency (the codes and their meanings are in the contract, §4). Make the whole row red and add a tag naming the code and its meaning, e.g. `7700 · EMERGENCY`. These are rare in real life, so you may need mock data to test this.
+5. **Emergency squawks:** some [squawk codes](https://en.wikipedia.org/wiki/List_of_transponder_codes) signal an emergency (the codes and their meanings are in the contract, §4). When an aircraft is reporting an emergency squawk code, make the whole corresponding row red and add a tag naming the code and its meaning (e.g. `7700 · EMERGENCY`). Emergency squawks are rare in real life, so you may need mock data to test this.
 6. Refresh the list every **5 minutes**.
-7. Handle every state:
+7. Handle every loading/error state:
 
 | Waiting for location | Location denied or unsupported (explain how to fix it) |
 | --- | --- |
@@ -45,13 +45,13 @@ The screenshots below are from our reference solution, rendered with sample data
 | --- | --- |
 | <img src="docs/screenshots/detail-desktop.png" alt="Aircraft detail page on desktop" width="560"> | <img src="docs/screenshots/detail-mobile.png" alt="Aircraft detail page on mobile" width="220"> |
 
-1. Read `hex` from the URL and load that aircraft from adsb.lol. The page must work when opened directly or refreshed, not only when reached from the list.
-2. **Hero:** the first JetAPI photo as its background, with the **label**, **type**, and **registration** over it. A dark gradient from the bottom keeps the text readable on any photo. Credit the photographer in the top right. With no photo, the box is plain dark with the same text.
-3. **Route band:** directly under the hero, with no gap, in the same dark colour the gradient ends on. It shows each airport's code (IATA, falling back to ICAO), city, and full name, joined by connector lines. Multi-leg routes (e.g. `CLT → ALB → CLT`) show **every** airport in order. CSS grid works well for this layout.
+1. Read `hex` from the URL and load that aircraft's details from adsb.lol. The page must work when opened directly or refreshed, not only when reached from the list.
+2. Implement a **hero component** at the top of the page. It should display the first JetAPI photo as its background, with the **aircraft label** (callsign, falling back to registration, then uppercase ICAO hex), **type**, and **registration** over it. Use a dark gradient from the bottom to keep text readable on the photo. Credit the photographer in the top right. With no photo, the box should be plain dark (no image background).
+3. **Route band:** Display the flight's route directly under the hero with the same dark background colour used by the gradient. It should shows each airport's code (IATA, falling back to ICAO), city, and full name, joined by connector lines. Multi-leg routes (e.g. `CLT → ALB → CLT`) should show **every** airport in order. CSS grid works well for this layout.
 4. **Stats grid:** callsign, registration, type, altitude, ground speed, heading, squawk, ICAO hex, and position. Show missing values as `—`.
 5. **Photos:** one per JetAPI image, each letterboxed inside a 3:2 frame (no overflow), credited to its photographer, and linked to its JetPhotos page.
-6. **Back button** (left chevron) in the header returns to the list.
-7. Handle every state:
+6. **Back button** Add a left chevron icon in the header that links back to the home page list.
+7. Handle every loading/error state:
 
 | Loading aircraft | Request failed |
 | --- | --- |
@@ -59,13 +59,13 @@ The screenshots below are from our reference solution, rendered with sample data
 | **Aircraft not found** (`ac` is empty) | |
 | <img src="docs/screenshots/states/detail-not-found.png" alt="Message: aircraft not found" width="420"> | |
 
-Once the aircraft has loaded, the photos and route load independently. Each shows its own placeholder, and a failure in one must not break the rest of the page:
+Once the aircraft has loaded, the photos and route should load independently. Each shows its own placeholder, and a failure in one must not break the rest of the page:
 
 | Photos and route still loading | No callsign or registration |
 | --- | --- |
 | <img src="docs/screenshots/states/detail-sections-loading.png" alt="Detail page with a dark pulsing hero, Loading route, and grey photo placeholders" width="420"> | <img src="docs/screenshots/states/detail-no-route-no-photos.png" alt="Detail page with a plain dark hero, Route unknown, and No photos available" width="420"> |
 
-- **Photos loading:** the hero is a dark, pulsing block with the text already on it, and the gallery shows three grey 3:2 placeholders.
+- **Photos loading:** the hero is a dark block with the text already on it, and the gallery shows three grey 3:2 placeholders.
 - **Route loading:** the band reads "Loading route...".
 - **No registration / no photos:** the hero stays plain dark, and the gallery becomes a dashed box reading "No photos available for this aircraft."
 - **No callsign / unknown route:** the band reads "Route unknown for this flight."
@@ -78,7 +78,7 @@ Once the aircraft has loaded, the photos and route load independently. Each show
 
 Aircraft data comes from the [ADS-B](https://en.wikipedia.org/wiki/Automatic_Dependent_Surveillance%E2%80%93Broadcast) network. Aircraft periodically broadcast their GPS position, heading, speed, altitude, and identification, which ground receivers pick up. Aggregators like [adsb.lol](https://adsb.lol) collect and expose this data. Photos come from [JetPhotos](https://www.jetphotos.com/), a contributor-supported aviation photo database, via JetAPI.
 
-An aircraft has three identifiers. You will need to use each:
+Each aircraft has at most 3 different identifiers. You'll need to use a different one depending on what data you need to access:
 
 | Identifier | Field | Used for |
 | --- | --- | --- |
@@ -86,11 +86,11 @@ An aircraft has three identifiers. You will need to use each:
 | Callsign | `flight` | Looking up its route (usually airline + flight number) |
 | Registration | `r` | Looking up its photos on JetAPI |
 
-Not every aircraft has a callsign, registration, known route, or photos; handle missing data gracefully.
+Not every aircraft has a callsign, registration, known route, or photos. Keep this in mind when implementing and display the correct error state.
 
 ### Proxies
 
-Vite proxies each API under `/api/*`. **Only call the proxied paths, never the real hosts.** The exact request URLs are in the test contract.
+Each API is proxied for you under `/api/*`. **Only call the proxied paths, never the real hosts.** You can find exact request URLs in the test contract.
 
 | API | Proxied at | Real host | Docs |
 | --- | --- | --- | --- |
@@ -98,7 +98,7 @@ Vite proxies each API under `/api/*`. **Only call the proxied paths, never the r
 | adsb.lol routes | `/api/routes/*` | `https://vrs-standing-data.adsb.lol/routes/*` | example: [`RP/RPA5630.json`](https://vrs-standing-data.adsb.lol/routes/RP/RPA5630.json) |
 | JetAPI photos | `/api/jetapi/*` | `https://www.jetapi.dev/*` | <https://www.jetapi.dev/documentation> |
 
-Without an API key, adsb.lol allows **500 requests per day per IP**. Don't poll too aggressively while developing.
+Note: without an API key, adsb.lol allows **500 requests per day per IP**. Don't poll too aggressively while developing.
 
 ### adsb.lol aircraft
 
@@ -171,15 +171,15 @@ Use the screenshots above as your main visual reference alongside the specs belo
 | Muted text and labels | `zinc-500` / `zinc-400` | `#71717b` / `#9f9fa9` |
 | Borders and dividers | `zinc-300` / `zinc-200` | `#d4d4d8` / `#e4e4e7` |
 | Hero gradient and route band | `neutral-900` | `#171717` |
-| Emergency row | `red-600` | `#e7000b` |
+| Emergency squawk row | `red-600` | `#e7000b` |
 
 ### Typography
 
 - **Sans-serif:** Tailwind's default sans-serif font.
-- **Page title:** `text-3xl`.
-- **Hero callsign:** `text-4xl`.
-- **Airport codes:** `text-3xl`.
-- **Numbers:** tabular figures (`tabular-nums`) so columns of numbers line up.
+- **Page title font size:** `text-3xl`.
+- **Hero callsign font size:** `text-4xl`.
+- **Airport codes font size:** `text-3xl`.
+- **Numbers:** use tabular figures (`tabular-nums`) so columns of numbers line up.
 
 ### Layout
 
