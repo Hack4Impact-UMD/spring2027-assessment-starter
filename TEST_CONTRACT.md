@@ -35,9 +35,7 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 | `data-testid` | Put it on | Requirements |
 |---------------|-----------|--------------|
 | `location-loading` | Indicator shown while waiting for the browser's location | Present only while the location is pending. |
-| `location-error` | Message shown when location is unavailable or denied | Present only in that state. Text must contain **`Allow location access`**. |
 | `aircraft-loading` | Indicator shown while the nearby-aircraft request is in flight | Gone once the request settles. |
-| `aircraft-error` | Message shown when the nearby-aircraft request fails | Text must contain **`Couldn't load nearby aircraft`**. |
 | `aircraft-empty` | Message shown when the request succeeds with zero aircraft | Present only in that state. |
 | `aircraft-list` | Container wrapping both sections below | Present only when there is at least one aircraft. |
 | `airborne-list` | The **In the air** section (inside `aircraft-list`) | Holds every aircraft whose `alt_baro` is **not** `"ground"`. Text contains `In the air`. Rendered **before** `ground-list`. **Not present** when there are no airborne aircraft. |
@@ -50,15 +48,7 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 | `data-testid` | Put it on | Requirements |
 |---------------|-----------|--------------|
 | `aircraft-detail-loading` | Indicator shown while the aircraft request is in flight | Gone once it settles. |
-| `aircraft-detail-error` | Message shown when the aircraft request fails | Text must contain **`Couldn't load this aircraft`**. |
-| `aircraft-not-found` | Message shown when the request succeeds but `ac` is empty | Text must contain **`Aircraft not found`**. |
-| `aircraft-detail` | Wrapper for a successfully loaded aircraft | Present only on success. Contains everything below. |
-| `detail-callsign` | The aircraft's label | Text **equals** the label (§4). |
-| `detail-registration` | Registration | Contains `r`. |
-| `detail-type` | Aircraft type | Contains `t`. |
-| `detail-altitude` | Altitude | Contains the formatted altitude (§4). |
-| `detail-speed` | Ground speed | Contains the formatted speed (§4). |
-| `detail-squawk` | Squawk code | Contains `squawk`. |
+| `aircraft-detail` | Wrapper for a successfully loaded aircraft | Present only on success. Contains everything below, plus the detail text in §3. |
 | `route` | Route section, when a route is known | Present only when a route was found. |
 | `route-origin` | Origin airport (inside `route`) | Contains the airport's `iata` code **and** `location` (city). |
 | `route-stop` | Each intermediate airport of a multi-leg route (inside `route`), one per stop | Contains the airport's `iata` code **and** `location` (city). Absent on a single-leg route. |
@@ -66,11 +56,7 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 | `route-unknown` | Message shown when there's no route | Shown when the aircraft has no callsign, or the route lookup returns 404. |
 | `photos-loading` | Indicator shown while the photos request is in flight | Gone once it settles. |
 | `photo` | Each photo — **must be an `<img>`** | One per image in the JetAPI response. `src` is that image's `Thumbnail` or `Image` URL. |
-| `photo-credit` | Each photo's credit (one per photo, same order) | Contains that image's `Photographer`. |
 | `no-photos` | Message shown when there are no photos | Shown when the aircraft has no registration, JetAPI returns 404, or `Images` is empty. |
-
-> Missing attribute values (no `r`, no `t`, …) may render as any placeholder,
-> e.g. `—`.
 
 ---
 
@@ -78,16 +64,25 @@ Clicking an aircraft on `/` must navigate to `/aircraft/{hex}`.
 
 | What | How the suite finds it | Requirement |
 |------|------------------------|-------------|
+| Location error (`/`) | visible text | Shown only when location is unavailable or denied. Contains **`Allow location access`**. |
+| Nearby error (`/`) | visible text | Shown when the nearby-aircraft request fails. Contains **`Couldn't load nearby aircraft`**. |
+| Detail error (`/aircraft/:hex`) | visible text | Shown when the aircraft request fails. Contains **`Couldn't load this aircraft`**. |
+| Not found (`/aircraft/:hex`) | visible text | Shown when the aircraft request succeeds but `ac` is empty. Contains **`Aircraft not found`**. |
+| Aircraft details (inside `aircraft-detail`) | visible text | Shows the label (§4) as its own text element (e.g. a heading), plus `r`, `t`, the formatted altitude and speed (§4), and `squawk`. |
+| Photo credits (inside `aircraft-detail`) | visible text | Each photo's `Photographer` is shown. |
 | Home title | `heading`, level 1 (`<h1>`) on `/` | Text: **`Nearby Flights`** |
 | Back link (detail page) | react router `Link`, name `Back to nearby flights` | Links to `/`. Visible text (`← Back to nearby flights`) or an icon-only link with `aria-label="Back to nearby flights"` both work. |
 | Attribution links in the footer and home page | react router `Link`, name `adsb.lol` / name starting with `JetAPI` | `href` = `https://adsb.lol` / `https://www.jetapi.dev` |
 | Page `<title>` | document title | **`Flight Tracker · Hack4Impact-UMD`** |
 
+> Missing attribute values (no `r`, no `t`, …) may render as any placeholder,
+> e.g. `—`.
+
 ---
 
 ## 4. Value / text format contracts
 
-- **Aircraft label** (see `aircraft-item`, `detail-callsign`). The label should display one of the following in order of preference:
+- **Aircraft label** (see `aircraft-item` and the detail page). The label should display one of the following in order of preference:
   1. The `flight` field with surrounding whitespace trimmed (adsb.lol pads callsigns with spaces: `"AAL2180 "` → `AAL2180`);
   2. otherwise the registration `r` field;
   3. otherwise `hex` field in **uppercase** (`a1c935` → `A1C935`).
@@ -151,7 +146,7 @@ these paths, never their real hosts.**
 - Make **no** nearby-aircraft request until a location is known, and none at all
   if location is denied.
 - Show `location-loading` → `aircraft-loading` → then exactly one of
-  `aircraft-list`, `aircraft-empty`, or `aircraft-error`.
+  `aircraft-list`, `aircraft-empty`, or the nearby error message (§3).
 - Refresh the list **once every 5 minutes**.
 
 **Aircraft detail (`/aircraft/:hex`)**
