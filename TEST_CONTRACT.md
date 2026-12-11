@@ -1,14 +1,14 @@
 # Test Contract
 
-This document defines everything the automated autograder test suite ([Professor](https://github.com/Hack4Impact-UMD/professor)) depends on. If
+This document defines everything the autograder ([Professor](https://github.com/Hack4Impact-UMD/professor)) depends on. If
 your app satisfies this contract, the suite will run correctly regardless of how you
-structure your components, style them, or manage state. **It is vitally important that you adhere to this contract to achieve a good score.** The contract specifies:
+structure your components, style them, or manage state. **Adhere to it exactly to achieve a good score.** It specifies:
 
 1. **`data-testid` attributes**: for app-specific UI (the aircraft list, detail page, etc.).
 2. **ARIA roles + accessible names**: for standard semantic elements (headings, links).
 3. **Visible text**: for fixed copy and messages.
 
-Put the `data-testid`s listed below on whatever element you choose, and render the required text. For example:
+Ensure that each element listed below has the correct `data-testid` and contains the required text. For example:
 ```html
 <div data-testid="hello">
 </div>
@@ -151,7 +151,7 @@ these paths, never their real hosts.**
   if location is denied.
 - Show `location-loading` → `aircraft-loading` → then exactly one of
   `aircraft-list`, `aircraft-empty`, or `aircraft-error`.
-- Refreshing the list **once every 5 minutes**.
+- Refresh the list **once every 5 minutes**.
 
 **Aircraft detail (`/aircraft/:hex`)**
 
@@ -171,19 +171,12 @@ these paths, never their real hosts.**
 ## 7. Quick self-check
 
 Before submitting, verify that your app has each `data-testid` listed in §2, the exact
-strings in §3–§4, and calls the endpoints in §5. When you submit, the **`Test IDs`** suite gives you a quick check that every required `data-testid` in §2 is reachable. If it
+strings in §3–§4, and calls the endpoints in §5. When you submit, the **`Test IDs`** suite checks that every required `data-testid` in §2 is reachable. If it
 fails, the rest of the suite won't be able to find your UI, so fix that first.
 
-Make sure to run `pnpm build` to verify that the app builds correctly with **no errors**. Build configuration files (`vite.config.ts` and `tsconfig.*`) will be replaced at build time when run on the autograder. Do not modify these files, so that your local build environment matches the autograder's.
+## 8. Grading environment
 
-## 8. Technical Notes
-
-Your assessment will be automatically graded by [Professor](https://github.com/Hack4Impact-UMD/professor)
-
-* Professor runs your assessment in an isolated grading container with a minimal Debian Linux environment.
-* Professor builds a production version of your assessment (`tsc -b && vite build`) and runs Playwright tests against it in a headless Chromium browser.
-* Professor uses the `pnpm` package manager.
-* Professor replaces build config files with trusted files sourced from our test repo to ensure a consistent, safe build environment.
-* Professor ignores pre/post install `package.json` scripts.
-
-You can submit as many times as you want before the application deadline, subject to a rate limit.
+* Runs in an isolated container with a minimal Debian Linux environment.
+* Installs with `pnpm`, ignoring pre/post install `package.json` scripts.
+* Replaces `vite.config.ts` and `tsconfig.*` with its own copies, then builds for production (`tsc -b && vite build`).
+* Runs Playwright tests against the build in headless Chromium.
