@@ -12,7 +12,7 @@ This document describes what to build and how your app should work and look. You
 
 ## 1. Pages
 
-Follow the instructions and requirements below to implement each page. See the screenshots to guide your design and implementation. Aim to match the layout and design as best as you can, but it doesn't need to be pixel-perfect. To view an image in more detail, right click it and select "open image in new tab".
+Follow the instructions and requirements below to implement each page. See the screenshots to guide your design and implementation. Aim to match the layout and design as best as you can, but it doesn't need to be pixel-perfect. To view a reference image in more detail, right click it and select "open image in new tab".
 
 ### Nearby flights (`/`)
 
@@ -21,13 +21,13 @@ Follow the instructions and requirements below to implement each page. See the s
 | <img src="docs/screenshots/home-desktop.png" alt="Nearby flights page on desktop" width="560"> | <img src="docs/screenshots/home-mobile.png" alt="Nearby flights page on mobile" width="220"> |
 
 1. On load, ask for the user's location with the browser [Geolocation API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API).
-2. Once you have it, fetch the aircraft within **25 nautical miles**. Split them into **In the air** and **On the ground** sections, each with a count and sorted closest first. Leave out a section that has no aircraft.
-3. Each row shows:
-   - the aircraft's **label** (callsign, falling back to registration, then uppercase ICAO hex);
+2. Once you have it, fetch the aircraft within **25 nautical miles**. Split them into **In the air** and **On the ground** sections, each with a count and sorted closest first. If a section has no aircraft, leave it out.
+3. Each row should show the following:
+   - the aircraft's **label** (callsign when available, falling back to registration, then uppercase ICAO hex);
    - aircraft type and registration (e.g. `A320 · N663AW`);
-   - **altitude**, **speed**, and **distance**, formatted per the contract (§4).
-4. Clicking a row opens `/aircraft/{hex}`.
-5. **Emergency squawks:** some [squawk codes](https://en.wikipedia.org/wiki/List_of_transponder_codes) signal an emergency (the codes and their meanings are in the contract, §4). When an aircraft is reporting an emergency squawk code, make the whole corresponding row red and add a tag naming the code and its meaning (e.g. `7700 · EMERGENCY`). Emergency squawks are rare in real life, so you may need mock data to test this.
+   - **altitude**, **speed**, and **distance**, formatted per the contract (see §4 in the test contract doc).
+4. Clicking a row opens the detail page for that aircraft at `/aircraft/{hex}`.
+5. **Emergency squawks:** some [squawk codes](https://en.wikipedia.org/wiki/List_of_transponder_codes) signal an emergency (the codes and their meanings are in the contract, §4). When an aircraft is reporting an emergency squawk code, make the whole corresponding row red and add a tag naming the code and its meaning (e.g. `7700 · EMERGENCY`). Emergency squawks are rare in real life, so you may need mock data to test this (hopefully).
 6. Refresh the list every **5 minutes**.
 7. Handle every loading/error state:
 
@@ -45,12 +45,12 @@ Follow the instructions and requirements below to implement each page. See the s
 | --- | --- |
 | <img src="docs/screenshots/detail-desktop.png" alt="Aircraft detail page on desktop" width="560"> | <img src="docs/screenshots/detail-mobile.png" alt="Aircraft detail page on mobile" width="220"> |
 
-1. Read `hex` from the URL and load that aircraft's details from adsb.lol. The page must work when opened directly or refreshed, not only when reached from the list.
+1. Read the aircraft `hex` from the URL and load that aircraft's details from adsb.lol. The page must work when opened directly or refreshed, not only when reached from the list.
 2. Implement a **hero component** at the top of the page. It should display the first JetAPI photo as its background, with the **aircraft label** (callsign, falling back to registration, then uppercase ICAO hex), **type**, and **registration** over it. Use a dark gradient from the bottom to keep text readable on the photo. Credit the photographer in the top right. With no photo, the box should be plain dark (no image background).
 3. **Route band:** Display the flight's route directly under the hero with the same dark background colour used by the gradient. It should shows each airport's code (IATA, falling back to ICAO), city, and full name, joined by connector lines. Multi-leg routes (e.g. `CLT → ALB → CLT`) should show **every** airport in order. CSS grid works well for this layout.
-4. **Stats grid:** callsign, registration, type, altitude, ground speed, heading, squawk, ICAO hex, and position. Show missing values as `—`.
-5. **Photos:** one per JetAPI image, each letterboxed inside a 3:2 frame (no overflow), credited to its photographer, and linked to its JetPhotos page.
-6. **Back button** Add a left chevron icon in the header that links back to the home page list.
+4. Under the hero and route, display a **stats grid**. It should include the callsign, registration, type, altitude, ground speed, heading, squawk, ICAO hex, and position of the aircraft. Show missing values as `—`.
+5. Under the stats grid, display the remaining aircraft photos (one per JetAPI image). Each should be letterboxed inside a 3:2 frame (no overflow or cropping), credited to its photographer, and linked to its JetPhotos page.
+6. **Back button**: Add a left chevron icon in the header that links back to the home page list.
 7. Handle every loading/error state:
 
 | Loading aircraft | Request failed |
@@ -76,7 +76,7 @@ Once the aircraft has loaded, the photos and route should load independently. Ea
 
 ### Background
 
-Aircraft data comes from the [ADS-B](https://en.wikipedia.org/wiki/Automatic_Dependent_Surveillance%E2%80%93Broadcast) network. Aircraft periodically broadcast their GPS position, heading, speed, altitude, and identification, which ground receivers pick up. Aggregators like [adsb.lol](https://adsb.lol) collect and expose this data. Photos come from [JetPhotos](https://www.jetphotos.com/), a contributor-supported aviation photo database, via JetAPI.
+Aircraft data comes from the [ADS-B](https://en.wikipedia.org/wiki/Automatic_Dependent_Surveillance%E2%80%93Broadcast) network. Aircraft periodically broadcast their GPS position, heading, speed, altitude, and identification, which ADS-B ground receivers pick up. Aggregators like [adsb.lol](https://adsb.lol) collect and expose this data in real time. You'll also obtain aircraft photos come from [JetPhotos](https://www.jetphotos.com/), a contributor-supported aviation photo database, via JetAPI.
 
 Each aircraft has at most 3 different identifiers. You'll need to use a different one depending on what data you need to access:
 
@@ -104,6 +104,8 @@ Note: without an API key, adsb.lol allows **500 requests per day per IP**. Don't
 
 Both the point and hex endpoints return `{ "ac": Aircraft[], ... }`. `ac` is empty when nothing matches, and the point query is **not sorted**.
 
+Each aircraft object will have the following fields:
+
 | Field | Type | Notes |
 | --- | --- | --- |
 | `hex` | string | ICAO transponder address, lowercase. Use it in the detail URL. |
@@ -119,7 +121,7 @@ Both the point and hex endpoints return `{ "ac": Aircraft[], ... }`. `ac` is emp
 
 ### adsb.lol routes
 
-`_airports` is the ordered list of airports: the first is the origin, the last the destination, and anything between is an intermediate stop. An unknown callsign returns **404**.
+A route object will contain an `_airports` field which is the ordered list of airports. The first airport is the origin, the last the destination, and anything between is an intermediate stop. An unknown callsign returns **HTTP 404**.
 
 ```jsonc
 // GET /api/routes/RP/RPA5630.json
